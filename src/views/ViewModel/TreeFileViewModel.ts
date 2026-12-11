@@ -36,7 +36,8 @@ export enum ParamUpdateAction {
   refreshRate,
   collapseDepth,
   manualUpdate,
-  dynamicCollapseDepthDiff
+  dynamicCollapseDepthDiff,
+  fontSize
 }
 
 export class TreeChange {
@@ -226,6 +227,9 @@ export class TreeFileViewModel {
         break;
       case ParamUpdateAction.dynamicCollapseDepthDiff:
         SETTINGS.dynamicCollapseDepthDiff = val;
+        break;
+      case ParamUpdateAction.fontSize:
+        SETTINGS.fontSize = val;
         break;
     }
   }

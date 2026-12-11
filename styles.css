@@ -159,6 +159,15 @@ body .file-outline-params-button {
 	border-inline-start: none;
 }
 
+/*
+"Font size" parameter. Core sizes tree rows with `font-size: var(--nav-item-size)` on
+.tree-item-self; the override only applies while the parameter is set, so the default
+look stays exactly the theme's. Line height is unitless upstream and scales with it.
+*/
+body .file-outline-custom-font-size .file-outline-item-self {
+	font-size: var(--file-outline-font-size);
+}
+
 /* Every heading row gets its indentation from the tree structure, not from a margin. */
 .file-outline-item-self {
 	margin-inline-start: 0;

@@ -4,7 +4,7 @@ import { TreeFileViewModel } from 'views/ViewModel/TreeFileViewModel';
 import {ParametersData} from 'datatypes/Parameters';
 
 
-export const SETTINGS = new ParametersData(1, 0, false, 0);
+export const SETTINGS = new ParametersData(1, 0, false, 0, 0);
 
 export default class FileTreeViewPlugin extends Plugin {
 

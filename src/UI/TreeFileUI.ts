@@ -11,6 +11,9 @@ import { SETTINGS } from "../main";
 /** Marks the heading row the reading position is currently inside. */
 const ACTIVE_ROW_CLASS = "is-active";
 
+/** Set on the container while the "Font size" parameter overrides the theme's size. */
+const CUSTOM_FONT_SIZE_CLASS = "file-outline-custom-font-size";
+
 /** UI builder for the headings tree. */
 export class TreeFileUi {
     tree!: HeadingsTree<HtmlHeading>;
@@ -48,6 +51,7 @@ export class TreeFileUi {
 
     init() {
 
+        this.applyFontSize();
         this.createRootNode();
         this.changeSubscription = this.viewModel.change$.subscribe((change) => {
             switch (change?.action) {
@@ -86,11 +90,25 @@ export class TreeFileUi {
         const rootHTMLHeadingNode = this.newNode(rootHeadingNode);
         rootHTMLHeadingNode.data.childrens.classList.add("file-outline-root-children");
         this.container.appendChild(rootHTMLHeadingNode.data.FolderEl);
-        rootHTMLHeadingNode.data.IconEl.parentElement?.append(createGearIcon((action: ParamUpdateAction, val: number) => this.viewModel.onChange(action, val)));
+        rootHTMLHeadingNode.data.IconEl.parentElement?.append(createGearIcon((action: ParamUpdateAction, val: number) => {
+            this.viewModel.onChange(action, val);
+            if (action === ParamUpdateAction.fontSize) this.applyFontSize();
+        }));
         rootHTMLHeadingNode.data.IconEl.parentElement?.classList.add("file-outline-root-self");
         rootHTMLHeadingNode.data.TitleEl.classList.add("file-outline-root-title");
         this.tree = new HeadingsTree<HtmlHeading>(rootHTMLHeadingNode);
         this.nodeDict.set(rootHTMLHeadingNode.id, rootHTMLHeadingNode);
+    }
+
+    /**
+     * Applies the "Font size" parameter to every row. It lives on the container, which
+     * survives the tree being rebuilt, so new rows pick it up without any extra work.
+     */
+    applyFontSize() {
+        const size = SETTINGS.fontSize;
+        const custom = size > 0;
+        this.container.toggleClass(CUSTOM_FONT_SIZE_CLASS, custom);
+        this.container.setCssProps({ "--file-outline-font-size": custom ? `${size}px` : "" });
     }
 
     error(){

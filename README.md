@@ -25,6 +25,7 @@ Click the gear icon in the outline header to tweak the dynamic parameters:
 | **Collapse depth** | Sets the default baseline depth level when the index is resting. |
 | **Refresh rate** | Defines the minimal time interval required between two consecutive index updates. |
 | **Dynamic collapse diff** | Sets the tolerated depth range visible around the currently active heading. |
+| **Font size (px)** | Sets the size of the outline text, from 6 to 64 px. `0` keeps your theme's size. |
 | **Manual update** | Toggles whether the index updates automatically on file edits or manually on demand. |
 
 ---

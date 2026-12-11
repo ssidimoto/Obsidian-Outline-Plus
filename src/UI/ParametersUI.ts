@@ -69,6 +69,10 @@ export function createContextMenuUI(
     return menuEl;
 }
 
+/** Bounds of the "Font size" parameter, in pixels. */
+const MIN_FONT_SIZE = 6;
+const MAX_FONT_SIZE = 64;
+
 // --- Helper Functions ---
 
 export function createGearIcon(onChange: (action: ParamUpdateAction, val: number) => void): HTMLElement {
@@ -162,7 +166,8 @@ function buildParametersMenu(params: ParametersData, onChange: (action: ParamUpd
         tooltipText: string,
         type: "number" | "checkbox",
         value: number | boolean,
-        onInput: (v: number | boolean) => void
+        onInput: (v: number | boolean) => void,
+        isValid: (v: number) => boolean = (v) => v >= 0
     ) => {
         const row = menuEl.createDiv({ cls: "setting-item file-outline-params-row" });
 
@@ -191,15 +196,15 @@ function buildParametersMenu(params: ParametersData, onChange: (action: ParamUpd
             input.value = String(value);
 
             // Vérification initiale lors de l'affichage
-            if (typeof value === "number" && value < 0) {
+            if (typeof value === "number" && !isValid(value)) {
                 input.classList.add("is-invalid");
             }
 
             input.addEventListener("input", () => {
                 const num = Number.parseFloat(input.value);
 
-                // Si la valeur est négative ou non valide (NaN)
-                if (Number.isNaN(num) || num < 0) {
+                // Si la valeur est hors limites ou non valide (NaN)
+                if (Number.isNaN(num) || !isValid(num)) {
                     input.classList.add("is-invalid");
                     // N'appelle PAS onInput(num)
                 } else {
@@ -234,6 +239,17 @@ function buildParametersMenu(params: ParametersData, onChange: (action: ParamUpd
         "number",
         params.dynamicCollapseDepthDiff,
         (v) => { onChange(ParamUpdateAction.dynamicCollapseDepthDiff, v as number); }
+    );
+
+    // 0 restores the theme's size; below 6px text is unreadable, and refusing it keeps the
+    // outline from flashing tiny while a value such as 14 is being typed.
+    createSetting(
+        "Font size (px)",
+        `Size of the outline text in pixels, between ${MIN_FONT_SIZE} and ${MAX_FONT_SIZE}. 0 uses the theme's size`,
+        "number",
+        params.fontSize,
+        (v) => { onChange(ParamUpdateAction.fontSize, v as number); },
+        (v) => v === 0 || (v >= MIN_FONT_SIZE && v <= MAX_FONT_SIZE)
     );
 
     createSetting(
