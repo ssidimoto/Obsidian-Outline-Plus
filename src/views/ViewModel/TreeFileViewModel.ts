@@ -7,6 +7,7 @@ import { EditorView } from '@codemirror/view';
 import { SETTINGS } from "../../main";
 import { ScrollTracker } from "../ScrollTracker";
 import { applyPreviewScroll } from "../PreviewScroll";
+import { parseHeadings, ParsedHeading } from "../../parsing/HeadingParser";
 
 declare module "obsidian" {
   interface Editor {
@@ -259,22 +260,14 @@ export class TreeFileViewModel {
 
   
   private syncTreeFromEditor(editor: Editor) {
-    const doc = editor.getValue();
-    const totalLines = editor.lineCount();
-    const newHeadingsData = this.parseHeadingsFromText(doc);
-
-    for (let i = 0; i < newHeadingsData.length; i++) {
-      const current = newHeadingsData[i]!;
-      const next = newHeadingsData[i + 1];
-      current.width = next ? next.lineNbr - current.lineNbr : totalLines - current.lineNbr;
-    }
-
-    this.applyHeadingsData(newHeadingsData);
+    // The live text, not Obsidian's metadata cache: the cache is only rebuilt after the
+    // note is saved, so it would lag behind the keystroke that triggered this sync.
+    this.applyHeadingsData(parseHeadings(editor.getValue()));
   }
 
   private async syncTreeFromFile(file: TFile) {
     const doc = await this.plugin.app.vault.cachedRead(file);
-    this.applyHeadingsData(this.parseHeadingsFromText(doc));
+    this.applyHeadingsData(parseHeadings(doc));
 
     // The tree only exists now, so a file opened straight into reading mode would otherwise
     // show no highlight until the first scroll.
@@ -282,30 +275,7 @@ export class TreeFileViewModel {
     if (view) this.scrollTracker.resync(view);
   }
 
-  private parseHeadingsFromText(doc: string): { text: string; level: number; lineNbr: number; width: number }[] {
-    const newHeadingsData: { text: string; level: number; lineNbr: number; width: number }[] = [];
-    const file = this.lastKnownFile;
-    if (!file) return newHeadingsData;
-    this.plugin.app.metadataCache.getFileCache(file)?.headings?.forEach((heading) => {
-      newHeadingsData.push({
-        text: heading.heading,
-        level: heading.level,
-        lineNbr: heading.position.start.line,
-        width: 0
-      });
-    });
-
-    // Calculate width (line span) for each heading
-    for (let i = 0; i < newHeadingsData.length; i++) {
-      const current = newHeadingsData[i]!;
-      const next = newHeadingsData[i + 1];
-      current.width = next ? next.lineNbr - current.lineNbr : doc.split('\n').length - current.lineNbr;
-    }
-
-    return newHeadingsData;
-  }
-
-  private applyHeadingsData(newHeadingsData: { text: string; level: number; lineNbr: number; width: number }[]) {
+  private applyHeadingsData(newHeadingsData: ParsedHeading[]) {
 
     // --- Diffing Logic (Runs in O(H) where H = number of headings) ---
     const oldNodes = this.nodeArr.filter((n): n is HeadingNode<Heading> => n !== undefined);
